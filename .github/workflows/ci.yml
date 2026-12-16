@@ -63,6 +63,14 @@ jobs:
           docker exec edge-baseline-sysd bats /repo/tests/watchdog.bats
           docker rm -f edge-baseline-sysd
 
+  remote-logs:
+    name: remote logs forwarding (privileged container)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remote-logs bats + forwarding/outage/catch-up demo
+        run: make test-remote-logs
+
   package:
     name: debian package + lifecycle
     runs-on: ubuntu-24.04

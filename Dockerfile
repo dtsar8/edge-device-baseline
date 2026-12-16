@@ -1,4 +1,4 @@
-# Test container for edge-device-baseline (stage 1.1).
+# Test container for edge-device-baseline.
 # Debian bookworm with systemd as PID 1 — used for bats tests on amd64 and
 # arm64 (QEMU user-mode in CI). See docs/adr/0001-test-environment.md for
 # what this environment can and cannot prove.
@@ -14,6 +14,7 @@ RUN apt-get update \
       procps \
       iproute2 \
       iputils-ping \
+      systemd-journal-remote \
  && rm -rf /var/lib/apt/lists/*
 
 # debian:bookworm-slim ships /usr/sbin/policy-rc.d returning 101, which makes
