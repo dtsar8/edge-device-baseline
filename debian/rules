@@ -12,6 +12,13 @@ override_dh_auto_build:
 override_dh_auto_test:
 	true
 
+# The top-level Makefile's `clean` target removes the Docker test images
+# (docker rmi), which dh_auto_clean would otherwise invoke via `make clean`
+# on any host that has both Docker and dpkg-buildpackage — an unrelated and
+# surprising side effect of a package clean. Nothing needs cleaning here.
+override_dh_auto_clean:
+	true
+
 # Files are installed explicitly with install(1) into the staging dir.
 # (dh_install hangs in the current builder environment — verified with a
 # single-file invocation timing out — while install(1) is deterministic
@@ -35,7 +42,17 @@ override_dh_auto_install:
 override_dh_install:
 	true
 
-# Only the timers are auto-enabled on install. The heartbeat demo service
-# is started manually (or by other means) and must not run by default.
+# Only the timers are auto-enabled/started on install. The heartbeat demo
+# service is started manually (or by other means) and must not run by
+# default. One invocation with multiple --name flags only processes the
+# last one (verified empirically), hence one dh_installsystemd call per
+# unit. --no-start on the heartbeat unit also means dh_installsystemd does
+# NOT add a prerm stop block for it (verified empirically, the opposite of
+# what the debhelper manual implies) — the explicit stop-on-remove for
+# edge-heartbeat.service is therefore in debian/edge-baseline.prerm
+# instead, merged with this file's auto-generated blocks via #DEBHELPER#.
 override_dh_installsystemd:
-	dh_installsystemd --name=edge-housekeeping --name=edge-network-watchdog --name=edge-time-sync-check
+	dh_installsystemd --name=edge-housekeeping
+	dh_installsystemd --name=edge-network-watchdog
+	dh_installsystemd --name=edge-time-sync-check
+	dh_installsystemd --no-enable --no-start --name=edge-heartbeat

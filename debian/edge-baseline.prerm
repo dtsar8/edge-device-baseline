@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+# edge-heartbeat.service is intentionally never auto-enabled/started by this
+# package (see debian/rules override_dh_installsystemd) — "--no-start"
+# causes dh_installsystemd to skip generating a stop-on-remove block for it,
+# so it is added explicitly here: if someone started it by hand, package
+# removal must not leave an orphaned process behind.
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+	deb-systemd-invoke stop 'edge-heartbeat.service' >/dev/null || true
+fi
+
+#DEBHELPER#
