@@ -1,0 +1,69 @@
+#!/usr/bin/env bats
+# Stage 1.2 watchdog/integration tests.
+# These run ONLY inside the privileged systemd test container (make
+# test-watchdog), where units/scripts are already installed to
+# /etc/systemd/system and /usr/local/lib/edge-baseline/. On a host or in a
+# plain container they skip themselves.
+
+setup() {
+  if [ "$(ps -p 1 -o comm= 2>/dev/null | tr -d ' ')" != "systemd" ] || [ ! -f /etc/systemd/system/edge-heartbeat.service ]; then
+    skip "needs systemd container with installed units (run via 'make test-watchdog')"
+  fi
+}
+
+@test "heartbeat service starts and is active" {
+  run systemctl is-active edge-heartbeat.service
+  [ "$status" -eq 0 ]
+
+  run systemctl show -p MainPID --value edge-heartbeat.service
+  [ "$status" -eq 0 ]
+  [ "$output" -gt 1 ]
+}
+
+@test "watchdog restarts heartbeat after SIGSTOP" {
+  pid="$(systemctl show -p MainPID --value edge-heartbeat.service)"
+  before="$(systemctl show -p NRestarts --value edge-heartbeat.service)"
+
+  kill -STOP "$pid"
+
+  # WatchdogSec=10s in the unit; poll with slack for the restart.
+  # Require all three: increased NRestarts, changed MainPID, state active
+  # (the new instance passes through "activating" before its READY notify).
+  for _ in $(seq 1 30); do
+    now_pid="$(systemctl show -p MainPID --value edge-heartbeat.service)"
+    now_restarts="$(systemctl show -p NRestarts --value edge-heartbeat.service)"
+    now_state="$(systemctl is-active edge-heartbeat.service || true)"
+    if [ "$now_restarts" -gt "$before" ] && [ "$now_pid" != "$pid" ] && [ "$now_pid" -gt 1 ] && [ "$now_state" = "active" ]; then
+      break
+    fi
+    sleep 2
+  done
+
+  run systemctl is-active edge-heartbeat.service
+  [ "$status" -eq 0 ]
+  [ "$(systemctl show -p NRestarts --value edge-heartbeat.service)" -gt "$before" ]
+}
+
+@test "watchdog timeout is visible in the journal" {
+  run journalctl -u edge-heartbeat.service --no-pager
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"watchdog"* ]] || [[ "$output" == *"Watchdog"* ]]
+}
+
+@test "housekeeping timer is enabled and listed" {
+  run systemctl is-enabled edge-housekeeping.timer
+  [ "$status" -eq 0 ]
+
+  run systemctl list-timers --all --no-legend edge-housekeeping.timer
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"edge-housekeeping"* ]]
+}
+
+@test "housekeeping oneshot completes successfully" {
+  run systemctl start edge-housekeeping.service
+  [ "$status" -eq 0 ]
+
+  run systemctl show -p Result --value edge-housekeeping.service
+  [ "$status" -eq 0 ]
+  [ "$output" = "success" ]
+}

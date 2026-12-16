@@ -1,14 +1,14 @@
 IMAGE := edge-baseline:test
 IMAGE_ARM64 := edge-baseline:test-arm64
 
-.PHONY: test lint test-container systemd-smoke test-arm64 qemu clean
+.PHONY: test lint test-container systemd-smoke test-watchdog test-arm64 qemu clean
 
 ## Host tests (needs bats + shellcheck on the host)
 test:
 	bats tests/
 
 lint:
-	@if ls scripts/*.sh >/dev/null 2>&1; then shellcheck scripts/*.sh; else echo "no scripts yet (stage 1.1)"; fi
+	@if ls scripts/*.sh >/dev/null 2>&1; then shellcheck scripts/*.sh; else echo "no scripts yet"; fi
 
 ## Build the Debian/systemd test container and run bats inside it (amd64)
 test-container:
@@ -24,6 +24,16 @@ systemd-smoke:
 	docker exec edge-baseline-smoke systemctl --version
 	docker exec edge-baseline-smoke uname -m
 	docker rm -f edge-baseline-smoke
+
+## Boot systemd, install units+scripts, verify units, run watchdog bats suite
+test-watchdog:
+	docker build -t $(IMAGE) .
+	docker run --privileged -d --name edge-baseline-sysd --tmpfs /run --tmpfs /run/lock -e container=docker -v $(PWD):/repo $(IMAGE); \
+	code=0; \
+	for i in $$(seq 1 30); do docker exec edge-baseline-sysd test -S /run/dbus/system_bus_socket && break; sleep 1; done; \
+	docker exec edge-baseline-sysd bash -c "mkdir -p /usr/local/lib/edge-baseline && cp /repo/scripts/*.sh /usr/local/lib/edge-baseline/ && cp /repo/units/*.service /repo/units/*.timer /etc/systemd/system/ && chmod 644 /etc/systemd/system/edge-* && systemctl daemon-reload && systemd-analyze verify edge-heartbeat.service edge-housekeeping.service edge-housekeeping.timer && systemctl enable --now edge-housekeeping.timer && systemctl start edge-heartbeat.service" || code=$$?; \
+	if [ $$code -eq 0 ]; then docker exec edge-baseline-sysd bats /repo/tests/watchdog.bats || code=$$?; fi; \
+	docker rm -f edge-baseline-sysd >/dev/null 2>&1; exit $$code
 
 ## arm64 variant via QEMU user-mode (binfmt). One-time setup: make qemu
 qemu:

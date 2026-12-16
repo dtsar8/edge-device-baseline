@@ -47,3 +47,18 @@ jobs:
           test "$arch" = "aarch64"
       - name: Run bats in arm64 container
         run: docker run --rm --platform linux/arm64 -v "$PWD:/repo" -w /repo edge-baseline:test-arm64 bats tests/
+
+  systemd-watchdog:
+    name: systemd watchdog test (privileged container)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build test container
+        run: docker build -t edge-baseline:test .
+      - name: Boot systemd, install units, verify, run watchdog suite
+        run: |
+          docker run --privileged -d --name edge-baseline-sysd --tmpfs /run --tmpfs /run/lock -e container=docker -v "$PWD:/repo" edge-baseline:test
+          for i in $(seq 1 30); do docker exec edge-baseline-sysd test -S /run/dbus/system_bus_socket && break; sleep 1; done
+          docker exec edge-baseline-sysd bash -c "mkdir -p /usr/local/lib/edge-baseline && cp /repo/scripts/*.sh /usr/local/lib/edge-baseline/ && cp /repo/units/*.service /repo/units/*.timer /etc/systemd/system/ && chmod 644 /etc/systemd/system/edge-* && systemctl daemon-reload && systemd-analyze verify edge-heartbeat.service edge-housekeeping.service edge-housekeeping.timer && systemctl enable --now edge-housekeeping.timer && systemctl start edge-heartbeat.service"
+          docker exec edge-baseline-sysd bats /repo/tests/watchdog.bats
+          docker rm -f edge-baseline-sysd
