@@ -1,0 +1,45 @@
+# edge-device-baseline
+
+A reproducible, maintainable **baseline image for Linux edge gateways** in machine building (Maschinenbau):
+systemd units, timers and watchdog, time sync, network watchdog, and Debian packaging — proven in CI on
+amd64 **and** arm64 (QEMU), without needing physical hardware.
+
+> **Clean-room project.** Everything here is written from scratch against public documentation and
+> standards. Device names are generic (`edge-sim-01`, `press-line-a`), addresses are from RFC 5737
+> (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and domains are `*.example.internal`.
+> No employer code, names, topics, keys or operational data are used or reproduced.
+
+## Status
+
+Stage 1.1 (skeleton): repository layout, systemd test container, bats smoke tests, CI matrix amd64/arm64.
+Units, packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
+
+## Quick start (no hardware)
+
+    make test             # bats smoke tests on the host
+    make test-container   # same tests inside the Debian/systemd test container
+    make test-arm64       # arm64 variant via QEMU/binfmt (needs: make qemu)
+
+Requirements: Docker with buildx. For `make test` on the host: `bats` and `shellcheck`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `units/` | systemd units and timers (stage 1.2+) |
+| `scripts/` | Bash helpers (`set -euo pipefail`, shellcheck-clean) |
+| `debian/` | Debian packaging (stage 1.4+) |
+| `tests/` | bats test suites |
+| `docs/adr/` | Architecture Decision Records |
+| `docs/runbooks/` | Runbooks for service technicians (DE+EN) |
+
+## Testing approach
+
+Tests run in three places: on the host, in an amd64 container, and in an arm64 container under
+QEMU user-mode emulation. That proves unit files, scripts and packages behave identically on both
+architectures — and, honestly, it does **not** prove boot behaviour on real hardware
+(bootloader, kernel, drivers). Trade-offs are recorded in `docs/adr/0001-test-environment.md`.
+
+## Licence
+
+MIT — see `LICENSE`. Test data and documents in this repository are original.

@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Stage 1.1 skeleton: repository layout (`units/`, `scripts/`, `debian/`, `tests/`, `docs/`)
+- Debian/systemd test container (amd64 + arm64 via QEMU/binfmt)
+- bats smoke tests and `make test` / `make test-container` / `make test-arm64` targets
+- CI matrix: shellcheck + bats on amd64 and arm64
+- ADR-0001: test-environment trade-offs (systemd-in-container, QEMU user-mode)

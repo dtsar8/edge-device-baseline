@@ -1,0 +1,9 @@
+*.log
+*.tar
+*.deb
+__pycache__/
+.env
+.direnv/
+*.swp
+*~
+.DS_Store
