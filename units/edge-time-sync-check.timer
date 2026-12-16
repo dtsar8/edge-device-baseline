@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically verify system clock discipline
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=edge-time-sync-check.service
+
+[Install]
+WantedBy=timers.target

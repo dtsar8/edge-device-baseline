@@ -1,0 +1,33 @@
+[Unit]
+Description=Edge network watchdog (link/gateway/DNS check with escalation)
+After=network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/edge-baseline/network-watchdog.sh
+StateDirectory=edge-baseline
+Environment=EDGE_WATCHDOG_STATE=/var/lib/edge-baseline/network-watchdog.state
+Environment=EDGE_NTP_HOST=ntp.example.internal
+# Deliberate exception to the stage-1.2 hardening profile: this unit must
+# reach the network (default route, ping, DNS) and its escalation actions
+# (NetworkManager restart, reboot) are privileged by design. It therefore
+# runs as root without PrivateNetwork/IPAddressDeny/DynamicUser. All other
+# sandboxing from the housekeeping unit applies. See docs/adr/0002.
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectClock=yes
+RemoveIPC=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

@@ -13,6 +13,7 @@ RUN apt-get update \
       shellcheck \
       procps \
       iproute2 \
+      iputils-ping \
  && rm -rf /var/lib/apt/lists/*
 
 # systemd containers conventionally stop with SIGRTMIN+3
