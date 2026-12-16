@@ -1,3 +1,27 @@
+edge-baseline (1.4.0) unstable; urgency=medium
+
+  * Stage 1.5: remote log forwarding. All four units gain
+    LogNamespace=edge-diagnostics; journald limits (Storage=persistent,
+    size caps, rate limiting) are shipped for both the default and the
+    edge-diagnostics namespace; systemd-journal-upload.service gains a
+    drop-in pointed at --directory=/var/log/journal/%m.edge-diagnostics
+    and a configurable EDGE_LOG_RECEIVER_URL (not auto-started — see
+    docs/adr/0003-remote-logs.md). Two runbooks added under
+    docs/runbooks/ (DE+EN): device unreachable, and logs not reaching
+    the receiver. This is a real behaviour change (unlike stage 1.4's
+    packaging-only 1.3.0), hence the version bump.
+  * Fix (found while building the stage 1.5 demo): systemd-journal-upload's
+    stock StartLimitIntervalSec/Burst made it give up permanently after a
+    receiver outage longer than ~10s ("Start request repeated too
+    quickly"); the drop-in sets StartLimitIntervalSec=0 so it keeps
+    retrying regardless of outage length.
+  * Fix: debian/edge-baseline.prerm also stops systemd-journal-upload.service
+    on remove (same never-auto-started-but-still-stop-if-running pattern
+    as edge-heartbeat.service; dh_installsystemd never sees this unit
+    since we only ship a .service.d/ override, not a top-level unit).
+
+ -- Edge Baseline Maintainers <164738284+dtsar8@users.noreply.github.com>  Wed, 16 Dec 2026 23:00:00 +0100
+
 edge-baseline (1.3.0) unstable; urgency=medium
 
   * Stage 1.4: first packaging of the above as a Debian package (this
