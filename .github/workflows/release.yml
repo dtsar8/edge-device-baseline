@@ -1,0 +1,52 @@
+name: release
+
+# On a version tag (e.g. v1.4.0, matching the package version in
+# debian/changelog), build the .deb and attach it to a GitHub Release.
+# The tag name is intentionally not hardcoded to a specific DoD label.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build .deb and create GitHub Release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # Test gate: a tag push does not trigger ci.yml (branch/PR only), so
+      # the release must re-run the critical suites itself rather than
+      # publishing whatever the tagged commit happens to contain.
+      - name: Install shellcheck and bats (host tests + package.bats)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck bats
+      - name: Lint and host tests
+        run: |
+          make lint
+          make test
+      - name: Watchdog + remote-logs suites (privileged containers)
+        run: |
+          make test-watchdog
+          make test-remote-logs
+      - name: Build .deb and run lintian (builder container)
+        run: make package
+      - name: Package lifecycle (install/upgrade/remove/purge)
+        run: make test-package
+      - name: Verify tag matches package version in debian/changelog
+        run: |
+          pkg_version="$(dpkg-deb -f dist/*.deb Version)"
+          tag_version="${GITHUB_REF_NAME#v}"
+          echo "tag=$GITHUB_REF_NAME package=$pkg_version"
+          test "$tag_version" = "$pkg_version"
+      - name: Create GitHub Release with .deb attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.deb \
+            --title "edge-baseline $GITHUB_REF_NAME" \
+            --generate-notes
