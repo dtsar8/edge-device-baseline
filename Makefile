@@ -32,7 +32,7 @@ qemu:
 test-arm64:
 	docker buildx build --platform linux/arm64 -t $(IMAGE_ARM64) --load .
 	docker run --rm --platform linux/arm64 -v $(PWD):/repo -w /repo $(IMAGE_ARM64) bats tests/
-	docker run --rm --platform linux/arm64 $(IMAGE_ARM64) uname -m
+	@arch=$$(docker run --rm --platform linux/arm64 $(IMAGE_ARM64) uname -m); echo "uname -m: $$arch"; test "$$arch" = "aarch64"
 
 clean:
 	docker rmi -f $(IMAGE) $(IMAGE_ARM64) 2>/dev/null || true

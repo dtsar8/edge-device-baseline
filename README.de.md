@@ -1,8 +1,9 @@
 # edge-device-baseline (Kurzfassung DE)
 
-Reproduzierbares Basis-Image für Linux-Edge-Gateways im Maschinenbau: systemd-Units, Timer und Watchdog,
-Zeitsynchronisation, Network Watchdog und Debian-Pakete — in CI auf amd64 **und** arm64 (QEMU) geprüft,
-ohne echte Hardware.
+Stufe 1.1 Gerüst (in Arbeit): Testumgebung für ein reproduzierbares Basis-Image für Linux-Edge-Gateways
+im Maschinenbau. Geplanter Umfang: systemd-Units, Timer und Watchdog, Zeitsynchronisation, Network
+Watchdog und Debian-Pakete (Stufen 1.2–1.5). Bereits in CI geprüft: Container- und QEMU-Testsetup auf
+amd64 **und** arm64, ohne echte Hardware.
 
 **Clean-Room-Projekt:** komplett neu geschrieben, generische Gerätenamen (`edge-sim-01`), Adressen nur aus
 RFC 5737, Domains nur `*.example.internal`. Keine Arbeitgeber-Daten, -Namen oder -Codebestandteile.

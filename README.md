@@ -1,8 +1,9 @@
 # edge-device-baseline
 
-A reproducible, maintainable **baseline image for Linux edge gateways** in machine building (Maschinenbau):
-systemd units, timers and watchdog, time sync, network watchdog, and Debian packaging — proven in CI on
-amd64 **and** arm64 (QEMU), without needing physical hardware.
+Stage 1.1 skeleton (in progress): test environment for a reproducible baseline for Linux edge gateways
+in machine building (Maschinenbau). Planned scope: systemd units, timers and watchdog, time sync,
+network watchdog and Debian packaging (stages 1.2–1.5). Already proven in CI: container and QEMU test
+setup on amd64 **and** arm64, without needing physical hardware.
 
 > **Clean-room project.** Everything here is written from scratch against public documentation and
 > standards. Device names are generic (`edge-sim-01`, `press-line-a`), addresses are from RFC 5737
@@ -20,18 +21,18 @@ Units, packaging and runbooks follow in later stages — see `CHANGELOG.md` and 
     make test-container   # same tests inside the Debian/systemd test container
     make test-arm64       # arm64 variant via QEMU/binfmt (needs: make qemu)
 
-Requirements: Docker with buildx. For `make test` on the host: `bats` and `shellcheck`.
+Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellcheck`, and a Linux host with systemd (the container targets do not need host systemd).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `units/` | systemd units and timers (stage 1.2+) |
-| `scripts/` | Bash helpers (`set -euo pipefail`, shellcheck-clean) |
+| `scripts/` | Bash helpers (stage 1.3+; `set -euo pipefail`, shellcheck-clean) |
 | `debian/` | Debian packaging (stage 1.4+) |
 | `tests/` | bats test suites |
 | `docs/adr/` | Architecture Decision Records |
-| `docs/runbooks/` | Runbooks for service technicians (DE+EN) |
+| `docs/runbooks/` | Runbooks for service technicians, DE+EN (stage 1.5+) |
 
 ## Testing approach
 
