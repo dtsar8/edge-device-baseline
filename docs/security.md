@@ -1,4 +1,4 @@
-# Security hardening — measured scores (stage 1.2)
+# Security hardening — measured scores (stages 1.2–1.3)
 
 Scores produced by `systemd-analyze security` (systemd 252, Debian bookworm) inside the test
 container with the units installed, measured 2026-12-16. Reproduce with:
@@ -10,11 +10,11 @@ container with the units installed, measured 2026-12-16. Reproduce with:
 | `tests/fixtures/edge-heartbeat.plain.service` (unhardened fixture, same service without sandboxing) | **9.6 UNSAFE** |
 | `units/edge-heartbeat.service` (shipped, hardened) | **3.2 OK** |
 | `units/edge-time-sync-check.service` (stage 1.3, same profile) | **3.5 OK** |
-| `units/edge-network-watchdog.service` (stage 1.3, privileged by design — see below) | **4.3 OK** |
+| `units/edge-network-watchdog.service` (stage 1.3, privileged by design — see below) | **4.4 OK** |
 
 The network watchdog deliberately runs without `PrivateNetwork=`/`IPAddressDeny=`/`DynamicUser=`
 and as root: its job *is* network recovery (reconnect, NetworkManager restart, reboot). All other
-sandboxing applies; measured exposure is still OK at 4.3 (same measurement command, 2026-12-16).
+sandboxing applies; measured exposure is still OK at 4.4 (same measurement command, 2026-12-16, after adding `CAP_NET_RAW` for the ping path).
 Rationale and escalation design: `docs/adr/0002-network-watchdog-and-time.md`.
 
 ## Directives applied to the shipped units
@@ -40,7 +40,7 @@ for a Bash demo service `NotifyAccess=all` is documented here instead of hidden.
 
 ## Not yet applied
 
-- `SystemCallFilter=` profiles (needs per-service testing on the target image; planned with stage 1.3 time-sync/network units)
+- `SystemCallFilter=` profiles (needs per-service testing on the target image; deferred past 1.3, tracked for 1.4+)
 - `MemoryDenyWriteExecute=` (compatibility with the chosen interpreter must be proven first)
 
-These remaining items explain most of the residual 3.2 exposure and are tracked as stage-1.3 work, not silently claimed as done.
+These remaining items explain most of the residual exposure and are tracked as follow-up work (1.4+), not silently claimed as done.

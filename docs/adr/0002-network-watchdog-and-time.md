@@ -60,7 +60,7 @@ consecutive failures span at least ~15 minutes of continuous outage.
 stage-1.2 sandbox profile: it must reach the network, restart
 NetworkManager and reboot the machine. It therefore runs as root without
 `PrivateNetwork=`/`IPAddressDeny=`/`DynamicUser=`, keeping all other
-sandboxing (measured exposure 4.3 OK, see `docs/security.md`). The privileged
+sandboxing (measured exposure 4.4 OK, see `docs/security.md`). The privileged
 surface is exactly three commands; everything else about the unit is
 file-based and testable with stubbed commands (see `tests/network_watchdog.bats`).
 
