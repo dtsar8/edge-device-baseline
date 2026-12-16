@@ -9,14 +9,16 @@ Homepage: https://github.com/dtsar8/edge-device-baseline
 Package: edge-baseline
 Architecture: all
 Depends: ${misc:Depends}, systemd, iproute2, iputils-ping
-Recommends: chrony, network-manager
+Recommends: chrony, network-manager, systemd-journal-remote
 Description: Baseline services for Linux edge gateways
  systemd units, timers and watchdog handling for unattended Linux gateway
  devices: a heartbeat service (Type=notify + watchdog), a weekly
  housekeeping timer, a network watchdog with escalating recovery
  (reconnect, NetworkManager restart, reboot with loop protection), a
- time-synchronisation check with a shipped chrony profile, and a shared
- configuration file under /etc/edge-baseline/.
+ time-synchronisation check with a shipped chrony profile, namespaced
+ journald limits with an optional systemd-journal-upload configuration for
+ remote log forwarding, and a shared configuration file under
+ /etc/edge-baseline/.
  .
  All configuration examples use generic names and documentation
  addresses (RFC 5737, *.example.internal); no production data.

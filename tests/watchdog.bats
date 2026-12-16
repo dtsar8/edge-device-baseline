@@ -54,6 +54,10 @@ setup() {
 }
 
 @test "watchdog timeout is visible in the journal" {
+  # This message is logged by systemd itself (the supervisor noticing the
+  # missed WatchdogSec ping), not by the unit's own stdout — it stays in
+  # the default namespace even though edge-heartbeat.service has
+  # LogNamespace=edge-diagnostics (ADR-0003; verified empirically).
   run journalctl -u edge-heartbeat.service --no-pager
   [ "$status" -eq 0 ]
   [[ "$output" == *"watchdog"* ]] || [[ "$output" == *"Watchdog"* ]]
@@ -82,7 +86,7 @@ setup() {
   [ "$status" -eq 0 ]
   [ -f /var/lib/edge-baseline-watchdog/network-watchdog.state ]
 
-  run journalctl -u edge-network-watchdog.service --no-pager
+  run journalctl --namespace=edge-diagnostics -u edge-network-watchdog.service --no-pager
   [ "$status" -eq 0 ]
   [[ "$output" == *"network-watchdog"* ]]
 }
@@ -98,7 +102,7 @@ setup() {
   # exit-code is the expected honest outcome without NTP in the container.
   [[ "$output" == "success" || "$output" == "failure" || "$output" == "exit-code" ]]
 
-  run journalctl -u edge-time-sync-check.service --no-pager
+  run journalctl --namespace=edge-diagnostics -u edge-time-sync-check.service --no-pager
   [ "$status" -eq 0 ]
   [[ "$output" == *"[time-sync-check]"* ]]
 }

@@ -5,6 +5,7 @@ Wants=network.target
 
 [Service]
 Type=oneshot
+LogNamespace=edge-diagnostics
 ExecStart=/usr/lib/edge-baseline/network-watchdog.sh
 StateDirectory=edge-baseline-watchdog
 EnvironmentFile=-/etc/edge-baseline/heartbeat.conf

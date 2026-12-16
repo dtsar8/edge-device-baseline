@@ -7,6 +7,7 @@ StartLimitBurst=5
 [Service]
 Type=notify
 NotifyAccess=all
+LogNamespace=edge-diagnostics
 ExecStart=/usr/lib/edge-baseline/edge-heartbeat.sh
 WatchdogSec=10s
 Restart=on-failure

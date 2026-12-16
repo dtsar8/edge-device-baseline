@@ -38,6 +38,9 @@ override_dh_auto_install:
 	install -D -m0644 units/edge-time-sync-check.timer debian/edge-baseline/lib/systemd/system/edge-time-sync-check.timer
 	install -D -m0644 config/chrony.conf debian/edge-baseline/etc/chrony/conf.d/edge-baseline.conf
 	install -D -m0644 config/edge-baseline.conf debian/edge-baseline/etc/edge-baseline/heartbeat.conf
+	install -D -m0644 config/journald.conf debian/edge-baseline/etc/systemd/journald.conf.d/edge-baseline.conf
+	install -D -m0644 config/journald-namespace.conf "debian/edge-baseline/etc/systemd/journald@edge-diagnostics.conf.d/edge-baseline.conf"
+	install -D -m0644 config/journal-upload-override.conf debian/edge-baseline/etc/systemd/system/systemd-journal-upload.service.d/edge-baseline.conf
 
 override_dh_install:
 	true
