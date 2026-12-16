@@ -6,7 +6,7 @@
 # plain container they skip themselves.
 
 setup() {
-  if [ "$(ps -p 1 -o comm= 2>/dev/null | tr -d ' ')" != "systemd" ] || [ ! -f /etc/systemd/system/edge-heartbeat.service ]; then
+  if [ "$(ps -p 1 -o comm= 2>/dev/null | tr -d ' ')" != "systemd" ] || [ ! -f /.dockerenv ] || [ ! -f /etc/systemd/system/edge-heartbeat.service ]; then
     skip "needs systemd container with installed units (run via 'make test-watchdog')"
   fi
 }
@@ -42,6 +42,15 @@ setup() {
   run systemctl is-active edge-heartbeat.service
   [ "$status" -eq 0 ]
   [ "$(systemctl show -p NRestarts --value edge-heartbeat.service)" -gt "$before" ]
+}
+
+@test "resource and start limits are configured on the heartbeat unit" {
+  run systemctl show -p MemoryMax --value edge-heartbeat.service
+  [ "$output" = "67108864" ]
+  run systemctl show -p CPUQuotaPerSecUSec --value edge-heartbeat.service
+  [ "$output" = "250ms" ]
+  run systemctl show -p StartLimitBurst --value edge-heartbeat.service
+  [ "$output" = "5" ]
 }
 
 @test "watchdog timeout is visible in the journal" {

@@ -16,8 +16,10 @@ notify() {
 
 notify_watchdog() {
   # Watchdog ping is a plain sd_notify message, not a systemd-notify flag.
+  # A transient ping failure must not kill the loop: if pings keep failing,
+  # systemd's watchdog timeout restarts the service anyway.
   if [[ -n "${NOTIFY_SOCKET:-}" ]]; then
-    systemd-notify WATCHDOG=1
+    systemd-notify WATCHDOG=1 || true
   fi
 }
 
