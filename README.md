@@ -1,8 +1,9 @@
 # edge-device-baseline
 
-Stages 1.1–1.2 (done): reproducible test environment and first systemd slice for Linux edge gateways
+Stages 1.1–1.3 (done): reproducible test environment and systemd slices for Linux edge gateways
 in machinery manufacturing (Maschinenbau) — heartbeat service with watchdog, weekly housekeeping timer,
-measured hardening. Planned next: time sync, network watchdog and Debian packaging (stages 1.3–1.5).
+measured hardening, network watchdog with escalation + reboot-loop protection, chrony-based time sync.
+Planned next: Debian packaging and runbooks (stages 1.4–1.5).
 Already proven in CI: container and QEMU test setup on amd64 **and** arm64, without needing physical hardware.
 
 > **Clean-room project.** Everything here is written from scratch against public documentation and
@@ -16,6 +17,9 @@ Stage 1.1 (skeleton): repository layout, systemd test container, bats smoke test
 Stage 1.2 (done): `edge-heartbeat` service (`Type=notify`, `WatchdogSec`, restart/resource limits),
 weekly `edge-housekeeping` timer, hardening measured with `systemd-analyze security` (9.6 → 3.2, see
 `docs/security.md`), and a watchdog-restart bats suite against a real systemd PID 1 (SIGSTOP → restart).
+Stage 1.3 (done): network watchdog (link/gateway/DNS checks, 3-level escalation with backoff and
+reboot-loop protection) and time-sync check over a shipped chrony profile —
+see `docs/adr/0002-network-watchdog-and-time.md`.
 Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
 
 ## Quick start (no hardware)
@@ -31,8 +35,9 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 
 | Path | Contents |
 |---|---|
-| `units/` | systemd units and timers (heartbeat + housekeeping, stage 1.2) |
-| `scripts/` | Bash helpers (`edge-heartbeat.sh`, `housekeeping.sh`; `set -euo pipefail`, shellcheck-clean) |
+| `units/` | systemd units and timers (heartbeat, housekeeping, network watchdog, time-sync check; stages 1.2–1.3) |
+| `scripts/` | Bash helpers (`edge-heartbeat.sh`, `housekeeping.sh`, `network-watchdog.sh`, `time-sync-check.sh`; `set -euo pipefail`, shellcheck-clean) |
+| `config/` | Example chrony configuration (stage 1.3) |
 | `debian/` | Debian packaging (stage 1.4+) |
 | `tests/` | bats test suites |
 | `docs/adr/` | Architecture Decision Records |

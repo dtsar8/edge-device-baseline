@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Stage 1.3: network watchdog (link/gateway/DNS checks, 3-level escalation with backoff and reboot-loop protection) + timer, time-sync check script + chrony profile (`config/chrony.conf`), ADR-0002 (chrony vs timesyncd, escalation design); scenario bats suites for watchdog logic and time-sync parsing
 - Stage 1.2: `edge-heartbeat` service (Type=notify, WatchdogSec=10s, restart limits, resource caps), weekly `edge-housekeeping` timer, sandbox hardening (security exposure 9.6 → 3.2, see `docs/security.md`), watchdog-restart bats suite (`make test-watchdog`) + CI job
 - Stage 1.1 skeleton: repository layout (`units/`, `scripts/`, `debian/`, `tests/`, `docs/`)
 - Debian/systemd test container (amd64 + arm64 via QEMU/binfmt)

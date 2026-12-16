@@ -1,14 +1,15 @@
 # edge-device-baseline (Kurzfassung DE)
 
-Stufen 1.1–1.2 fertig: Testumgebung und erster systemd-Schnitt für ein reproduzierbares Basis-Image
+Stufen 1.1–1.3 fertig: Testumgebung und systemd-Schnitte für ein reproduzierbares Basis-Image
 für Linux-Edge-Gateways im Maschinenbau — Heartbeat-Service mit Watchdog, wöchentlicher Housekeeping-Timer,
-gemessene Härtung. Geplant als Nächstes: Zeitsynchronisation, Network Watchdog und Debian-Pakete
-(Stufen 1.3–1.5). Bereits in CI geprüft: Container- und QEMU-Testsetup auf amd64 **und** arm64, ohne echte Hardware.
+gemessene Härtung, Network Watchdog mit Eskalationsstufen und Reboot-Schutz, Zeitsync via chrony.
+Geplant als Nächstes: Debian-Pakete und Runbooks (Stufen 1.4–1.5). Bereits in CI geprüft: Container- und
+QEMU-Testsetup auf amd64 **und** arm64, ohne echte Hardware.
 
 **Clean-Room-Projekt:** komplett neu geschrieben, generische Gerätenamen (`edge-sim-01`), Adressen nur aus
 RFC 5737, Domains nur `*.example.internal`. Keine Arbeitgeber-Daten, -Namen oder -Codebestandteile.
 
-Status: Stufe 1.1 Gerüst fertig; Stufe 1.2 fertig (Heartbeat-Service mit Watchdog, Housekeeping-Timer, Hardening 9.6 → 3.2, Watchdog-Tests gegen echtes systemd).
+Status: Stufen 1.1–1.3 fertig (Gerüst, Heartbeat-Service mit Watchdog, Housekeeping-Timer, Hardening 9.6 → 3.2, Network Watchdog mit Eskalation + Reboot-Schutz, Zeitsync-Check, Watchdog-Tests gegen echtes systemd PID 1).
 Debian-Pakete und Runbooks folgen in späteren Stufen.
 
     make test             # bats auf dem Host

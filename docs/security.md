@@ -9,6 +9,13 @@ container with the units installed, measured 2026-12-16. Reproduce with:
 |---|---|
 | `tests/fixtures/edge-heartbeat.plain.service` (unhardened fixture, same service without sandboxing) | **9.6 UNSAFE** |
 | `units/edge-heartbeat.service` (shipped, hardened) | **3.2 OK** |
+| `units/edge-time-sync-check.service` (stage 1.3, same profile) | **3.5 OK** |
+| `units/edge-network-watchdog.service` (stage 1.3, privileged by design — see below) | **4.3 OK** |
+
+The network watchdog deliberately runs without `PrivateNetwork=`/`IPAddressDeny=`/`DynamicUser=`
+and as root: its job *is* network recovery (reconnect, NetworkManager restart, reboot). All other
+sandboxing applies; measured exposure is still OK at 4.3 (same measurement command, 2026-12-16).
+Rationale and escalation design: `docs/adr/0002-network-watchdog-and-time.md`.
 
 ## Directives applied to the shipped units
 
