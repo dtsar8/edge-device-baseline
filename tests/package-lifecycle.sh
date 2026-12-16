@@ -64,10 +64,12 @@ if systemctl is-active --quiet edge-heartbeat.service 2>/dev/null; then
   exit 1
 fi
 echo "heartbeat stopped on remove despite not being 'enabled': confirmed"
-if systemctl is-enabled edge-housekeeping.timer >/dev/null 2>&1; then
-  echo "FAIL: edge-housekeeping.timer still enabled after dpkg -r" >&2
-  exit 1
-fi
+for t in edge-housekeeping.timer edge-network-watchdog.timer edge-time-sync-check.timer; do
+  if systemctl is-enabled "$t" >/dev/null 2>&1; then
+    echo "FAIL: $t still enabled after dpkg -r" >&2
+    exit 1
+  fi
+done
 echo "timers disabled on remove: confirmed"
 
 echo "== purge: conffiles go too"
