@@ -62,3 +62,18 @@ jobs:
           docker exec edge-baseline-sysd bash -c "mkdir -p /usr/lib/edge-baseline && cp /repo/scripts/*.sh /usr/lib/edge-baseline/ && chmod +x /usr/lib/edge-baseline/*.sh && cp /repo/units/*.service /repo/units/*.timer /etc/systemd/system/ && chmod 644 /etc/systemd/system/edge-* && systemctl daemon-reload && systemd-analyze verify edge-heartbeat.service edge-housekeeping.service edge-housekeeping.timer edge-network-watchdog.service edge-network-watchdog.timer edge-time-sync-check.service edge-time-sync-check.timer && systemctl enable --now edge-housekeeping.timer && systemctl start edge-heartbeat.service"
           docker exec edge-baseline-sysd bats /repo/tests/watchdog.bats
           docker rm -f edge-baseline-sysd
+
+  package:
+    name: debian package + lifecycle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .deb and run lintian (builder container)
+        run: make package
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-baseline-deb
+          path: dist/*.deb
+      - name: Lifecycle test (privileged systemd container)
+        run: make test-package

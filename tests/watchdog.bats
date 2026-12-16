@@ -2,7 +2,7 @@
 # Stage 1.2 watchdog/integration tests.
 # These run ONLY inside the privileged systemd test container (make
 # test-watchdog), where units/scripts are already installed to
-# /etc/systemd/system and /usr/local/lib/edge-baseline/. On a host or in a
+# /etc/systemd/system and /usr/lib/edge-baseline/. On a host or in a
 # plain container they skip themselves.
 
 setup() {
