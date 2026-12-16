@@ -1,0 +1,11 @@
+[Unit]
+Description=Edge heartbeat demo service (UNHARDENED fixture for security-score comparison, do not install)
+
+[Service]
+Type=notify
+ExecStart=/usr/local/lib/edge-baseline/edge-heartbeat.sh
+WatchdogSec=10s
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

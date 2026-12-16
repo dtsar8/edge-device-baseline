@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly edge housekeeping (timer instead of cron)
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+Unit=edge-housekeeping.service
+
+[Install]
+WantedBy=timers.target
