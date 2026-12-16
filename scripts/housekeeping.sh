@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib-edge.sh"
 export EDGE_LOG_TAG=housekeeping
 
-edge_acquire_lock /var/lib/edge-baseline/housekeeping.lock
+edge_acquire_lock "${EDGE_HOUSEKEEPING_LOCK:-/var/lib/edge-baseline-housekeeping/housekeeping.lock}"
 
 find /tmp -maxdepth 1 -name 'edge-baseline-*' -mtime +7 -delete 2>/dev/null || true
 

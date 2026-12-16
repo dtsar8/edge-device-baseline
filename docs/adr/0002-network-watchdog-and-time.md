@@ -36,7 +36,11 @@ check, not the daemon choice, is what stage 1.3 tests.
 Detection order per run (first failure wins): **link → default gateway → DNS**
 (`scripts/network-watchdog.sh`, every 60 s via timer). Persisted state
 (failure counter, backoff deadline, reboot timestamps) lives in
-`/var/lib/edge-baseline/network-watchdog.state` (`StateDirectory=`).
+`/var/lib/edge-baseline-watchdog/network-watchdog.state` (`StateDirectory=`, named
+separately from the housekeeping unit's `edge-baseline-housekeeping` state directory:
+`StateDirectory=` ownership is per-unit-identity — a root unit and a `DynamicUser=`
+unit sharing one top-level name would fight over whether it is a real directory or
+a `/var/lib/private/...` symlink; verified 2026-12-16).
 
 | Level | Trigger | Action | Backoff |
 |---|---|---|---|

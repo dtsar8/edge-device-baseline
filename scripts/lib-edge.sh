@@ -7,7 +7,7 @@
 #   # shellcheck source=/dev/null
 #   source "$SCRIPT_DIR/lib-edge.sh"
 #   edge_log "message"
-#   edge_acquire_lock /var/lib/edge-baseline/<name>.lock   # oneshot scripts
+#   edge_acquire_lock /var/lib/<service-state-dir>/<name>.lock   # oneshot scripts
 # shellcheck shell=bash
 
 # edge_log <message...>

@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "$SCRIPT_DIR/lib-edge.sh"
 
-STATE_FILE="${EDGE_WATCHDOG_STATE:-/var/lib/edge-baseline/network-watchdog.state}"
+STATE_FILE="${EDGE_WATCHDOG_STATE:-/var/lib/edge-baseline-watchdog/network-watchdog.state}"
 NOW="${EDGE_NOW_EPOCH:-$(date +%s)}"
 NTP_HOST="${EDGE_NTP_HOST:-ntp.example.internal}"
 LINK_CHECK="${EDGE_LINK_CHECK:-ip link show | grep -q 'state UP'}"

@@ -80,7 +80,7 @@ setup() {
 @test "network watchdog oneshot runs under its sandbox and writes state" {
   run systemctl start edge-network-watchdog.service
   [ "$status" -eq 0 ]
-  [ -f /var/lib/edge-baseline/network-watchdog.state ]
+  [ -f /var/lib/edge-baseline-watchdog/network-watchdog.state ]
 
   run journalctl -u edge-network-watchdog.service --no-pager
   [ "$status" -eq 0 ]
