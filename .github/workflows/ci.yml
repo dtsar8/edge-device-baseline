@@ -75,5 +75,9 @@ jobs:
         with:
           name: edge-baseline-deb
           path: dist/*.deb
-      - name: Lifecycle test (privileged systemd container)
+      - name: Install bats (for package metadata + lifecycle target)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bats
+      - name: Lifecycle test (includes package.bats, then privileged systemd container)
         run: make test-package

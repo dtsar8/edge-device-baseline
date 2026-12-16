@@ -16,6 +16,13 @@ RUN apt-get update \
       iputils-ping \
  && rm -rf /var/lib/apt/lists/*
 
+# debian:bookworm-slim ships /usr/sbin/policy-rc.d returning 101, which makes
+# invoke-rc.d/deb-systemd-invoke (and so dpkg maintainer scripts) silently
+# skip every start/stop/restart — correct for apt-get during `docker build`,
+# but wrong here: this image runs a real systemd as PID 1 and the package
+# lifecycle test (make test-package) needs actual start/stop to happen.
+RUN rm -f /usr/sbin/policy-rc.d
+
 # systemd containers conventionally stop with SIGRTMIN+3
 STOPSIGNAL SIGRTMIN+3
 

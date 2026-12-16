@@ -50,6 +50,7 @@ package:
 
 ## Install -> upgrade -> remove -> purge lifecycle test (needs: make package)
 test-package:
+	bats tests/package.bats
 	docker build -t $(IMAGE) .
 	docker run --privileged -d --name edge-baseline-pkg --tmpfs /run --tmpfs /run/lock -e container=docker -v $(PWD):/repo $(IMAGE); \
 	code=0; \
