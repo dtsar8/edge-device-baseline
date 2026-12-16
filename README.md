@@ -1,9 +1,9 @@
 # edge-device-baseline
 
-Stage 1.1 skeleton (in progress): test environment for a reproducible baseline for Linux edge gateways
-in machine building (Maschinenbau). Planned scope: systemd units, timers and watchdog, time sync,
-network watchdog and Debian packaging (stages 1.2–1.5). Already proven in CI: container and QEMU test
-setup on amd64 **and** arm64, without needing physical hardware.
+Stages 1.1–1.2 (done): reproducible test environment and first systemd slice for Linux edge gateways
+in machinery manufacturing (Maschinenbau) — heartbeat service with watchdog, weekly housekeeping timer,
+measured hardening. Planned next: time sync, network watchdog and Debian packaging (stages 1.3–1.5).
+Already proven in CI: container and QEMU test setup on amd64 **and** arm64, without needing physical hardware.
 
 > **Clean-room project.** Everything here is written from scratch against public documentation and
 > standards. Device names are generic (`edge-sim-01`, `press-line-a`), addresses are from RFC 5737
@@ -23,6 +23,7 @@ Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/a
     make test             # bats smoke tests on the host
     make test-container   # same tests inside the Debian/systemd test container
     make test-arm64       # arm64 variant via QEMU/binfmt (needs: make qemu)
+    make test-watchdog    # watchdog restart suite in privileged systemd container
 
 Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellcheck`, and a Linux host with systemd (the container targets do not need host systemd).
 
@@ -42,7 +43,7 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 Tests run in three places: on the host, in an amd64 container, and in an arm64 container under
 QEMU user-mode emulation. Watchdog behaviour additionally runs against a real systemd PID 1 in a
 privileged container (`make test-watchdog`, also in CI): SIGSTOP → watchdog restart is asserted there.
-That proves unit files, scripts and packages behave identically on both
+That proves unit files and scripts behave identically on both
 architectures — and, honestly, it does **not** prove boot behaviour on real hardware
 (bootloader, kernel, drivers). Trade-offs are recorded in `docs/adr/0001-test-environment.md`.
 
