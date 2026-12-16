@@ -3,7 +3,7 @@ Description=Edge heartbeat demo service (UNHARDENED fixture for security-score c
 
 [Service]
 Type=notify
-ExecStart=/usr/local/lib/edge-baseline/edge-heartbeat.sh
+ExecStart=/usr/lib/edge-baseline/edge-heartbeat.sh
 WatchdogSec=10s
 Restart=on-failure
 

@@ -3,7 +3,8 @@ Description=Edge housekeeping job (weekly, via timer)
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/edge-baseline/housekeeping.sh
+ExecStart=/usr/lib/edge-baseline/housekeeping.sh
+StateDirectory=edge-baseline
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=read-only

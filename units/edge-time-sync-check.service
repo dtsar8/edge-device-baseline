@@ -5,7 +5,7 @@ Wants=time-sync.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/edge-baseline/time-sync-check.sh
+ExecStart=/usr/lib/edge-baseline/time-sync-check.sh
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=read-only

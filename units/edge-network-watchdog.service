@@ -5,8 +5,9 @@ Wants=network.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/lib/edge-baseline/network-watchdog.sh
+ExecStart=/usr/lib/edge-baseline/network-watchdog.sh
 StateDirectory=edge-baseline
+EnvironmentFile=-/etc/edge-baseline/heartbeat.conf
 Environment=EDGE_WATCHDOG_STATE=/var/lib/edge-baseline/network-watchdog.state
 Environment=EDGE_NTP_HOST=ntp.example.internal
 # Deliberate exception to the stage-1.2 hardening profile: this unit must

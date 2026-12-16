@@ -14,6 +14,10 @@
 # bats suite simulates link/gateway/DNS failures without real hardware.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lib-edge.sh"
+
 STATE_FILE="${EDGE_WATCHDOG_STATE:-/var/lib/edge-baseline/network-watchdog.state}"
 NOW="${EDGE_NOW_EPOCH:-$(date +%s)}"
 NTP_HOST="${EDGE_NTP_HOST:-ntp.example.internal}"
@@ -26,7 +30,7 @@ failures=0
 next_allowed=0
 reboots=""
 
-log() { echo "[network-watchdog] $*"; }
+log() { EDGE_LOG_TAG=network-watchdog edge_log "$@"; }
 
 valid_uint() { [[ "$1" =~ ^[0-9]+$ ]]; }
 
@@ -112,6 +116,7 @@ run_cmd() {
 }
 
 main() {
+  edge_acquire_lock "${EDGE_WATCHDOG_LOCK:-$(dirname "$STATE_FILE")/network-watchdog.lock}"
   load_state
 
   if (( NOW < next_allowed )); then

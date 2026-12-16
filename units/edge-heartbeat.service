@@ -7,11 +7,11 @@ StartLimitBurst=5
 [Service]
 Type=notify
 NotifyAccess=all
-ExecStart=/usr/local/lib/edge-baseline/edge-heartbeat.sh
+ExecStart=/usr/lib/edge-baseline/edge-heartbeat.sh
 WatchdogSec=10s
 Restart=on-failure
 RestartSec=2s
-Environment=EDGE_HEARTBEAT_INTERVAL_SEC=3
+EnvironmentFile=-/etc/edge-baseline/heartbeat.conf
 MemoryMax=64M
 CPUQuota=25%
 DynamicUser=yes
