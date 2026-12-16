@@ -17,5 +17,7 @@ Runbooks folgen in Stufe 1.5.
     make test-container   # im Debian/systemd-Testcontainer
     make test-arm64       # arm64 via QEMU/binfmt
     make test-watchdog    # Watchdog-Test im privilegierten systemd-Container
+    make package           # Debian-Paket bauen (Builder-Container, lintian --fail-on error)
+    make test-package      # Paket-Metadaten + Install/Upgrade/Remove/Purge-Lifecycle
 
 Details (EN): [README.md](README.md). Lizenz: MIT.

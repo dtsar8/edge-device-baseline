@@ -24,7 +24,10 @@ see `docs/adr/0002-network-watchdog-and-time.md`.
 Stage 1.4 (done): Debian package `edge-baseline` (units, scripts, chrony profile and
 `/etc/edge-baseline/heartbeat.conf` conffile) — lintian-clean, lifecycle-tested
 (install → upgrade preserves conffile → remove → purge), built by `make package`.
-Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
+One `Architecture: all` package covers both amd64 and arm64 — it ships only shell
+scripts and systemd units, nothing architecture-specific; the arm64 CI job proves
+the scripts run correctly there, independent of the package build.
+Runbooks and release follow in stage 1.5 — see `CHANGELOG.md` and `docs/adr/`.
 
 ## Quick start (no hardware)
 
@@ -32,6 +35,8 @@ Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/a
     make test-container   # same tests inside the Debian/systemd test container
     make test-arm64       # arm64 variant via QEMU/binfmt (needs: make qemu)
     make test-watchdog    # watchdog restart suite in privileged systemd container
+    make package           # build the Debian package (builder container, lintian --fail-on error)
+    make test-package      # package metadata tests + install/upgrade/remove/purge lifecycle
 
 Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellcheck`, and a Linux host with systemd (the container targets do not need host systemd).
 
