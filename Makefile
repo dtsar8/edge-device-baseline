@@ -31,7 +31,7 @@ test-watchdog:
 	docker run --privileged -d --name edge-baseline-sysd --tmpfs /run --tmpfs /run/lock -e container=docker -v $(PWD):/repo $(IMAGE); \
 	code=0; \
 	for i in $$(seq 1 30); do docker exec edge-baseline-sysd test -S /run/dbus/system_bus_socket && break; sleep 1; done; \
-	docker exec edge-baseline-sysd bash -c "mkdir -p /usr/local/lib/edge-baseline && cp /repo/scripts/*.sh /usr/local/lib/edge-baseline/ && chmod +x /usr/local/lib/edge-baseline/*.sh && cp /repo/units/*.service /repo/units/*.timer /etc/systemd/system/ && chmod 644 /etc/systemd/system/edge-* && systemctl daemon-reload && systemd-analyze verify edge-heartbeat.service edge-housekeeping.service edge-housekeeping.timer && systemctl enable --now edge-housekeeping.timer && systemctl start edge-heartbeat.service" || code=$$?; \
+	docker exec edge-baseline-sysd bash -c "mkdir -p /usr/local/lib/edge-baseline && cp /repo/scripts/*.sh /usr/local/lib/edge-baseline/ && chmod +x /usr/local/lib/edge-baseline/*.sh && cp /repo/units/*.service /repo/units/*.timer /etc/systemd/system/ && chmod 644 /etc/systemd/system/edge-* && systemctl daemon-reload && systemd-analyze verify edge-heartbeat.service edge-housekeeping.service edge-housekeeping.timer edge-network-watchdog.service edge-network-watchdog.timer edge-time-sync-check.service edge-time-sync-check.timer && systemctl enable --now edge-housekeeping.timer && systemctl start edge-heartbeat.service" || code=$$?; \
 	if [ $$code -eq 0 ]; then docker exec edge-baseline-sysd bats /repo/tests/watchdog.bats || code=$$?; fi; \
 	docker rm -f edge-baseline-sysd >/dev/null 2>&1; exit $$code
 
