@@ -1,7 +1,7 @@
 IMAGE := edge-baseline:test
 IMAGE_ARM64 := edge-baseline:test-arm64
 
-.PHONY: test lint test-container systemd-smoke test-watchdog test-arm64 qemu clean
+.PHONY: test lint test-container systemd-smoke test-watchdog test-arm64 qemu package test-package clean
 
 ## Host tests (needs bats + shellcheck on the host)
 test:
@@ -43,6 +43,19 @@ test-arm64:
 	docker buildx build --platform linux/arm64 -t $(IMAGE_ARM64) --load .
 	docker run --rm --platform linux/arm64 -v $(PWD):/repo -w /repo $(IMAGE_ARM64) bats tests/
 	@arch=$$(docker run --rm --platform linux/arm64 $(IMAGE_ARM64) uname -m); echo "uname -m: $$arch"; test "$$arch" = "aarch64"
+
+## Build the Debian package in a builder container and run lintian (no errors allowed)
+package:
+	docker run --rm -v $(PWD):/src debian:bookworm-slim bash -c "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends debhelper lintian build-essential >/dev/null && mkdir -p /build && cp -a /src/. /build/ && cd /build && rm -rf .git && dpkg-buildpackage -us -uc -b && mkdir -p /src/dist && cp ../edge-baseline_*.deb /src/dist/ && lintian --fail-on error /src/dist/*.deb"
+
+## Install -> upgrade -> remove -> purge lifecycle test (needs: make package)
+test-package:
+	docker build -t $(IMAGE) .
+	docker run --privileged -d --name edge-baseline-pkg --tmpfs /run --tmpfs /run/lock -e container=docker -v $(PWD):/repo $(IMAGE); \
+	code=0; \
+	for i in $$(seq 1 30); do docker exec edge-baseline-pkg test -S /run/dbus/system_bus_socket && break; sleep 1; done; \
+	docker exec edge-baseline-pkg bash /repo/tests/package-lifecycle.sh || code=$$?; \
+	docker rm -f edge-baseline-pkg >/dev/null 2>&1; exit $$code
 
 clean:
 	docker rmi -f $(IMAGE) $(IMAGE_ARM64) 2>/dev/null || true

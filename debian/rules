@@ -1,0 +1,41 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Script/unit-only package: nothing to compile. (Also prevents dh_auto_build
+# from running this repo's default Makefile target, which is `test`.)
+override_dh_auto_build:
+	true
+
+# Tests run in CI / make targets, not during package build.
+override_dh_auto_test:
+	true
+
+# Files are installed explicitly with install(1) into the staging dir.
+# (dh_install hangs in the current builder environment — verified with a
+# single-file invocation timing out — while install(1) is deterministic
+# everywhere; debian/install is therefore not used.)
+override_dh_auto_install:
+	install -D -m0755 scripts/edge-heartbeat.sh debian/edge-baseline/usr/lib/edge-baseline/edge-heartbeat.sh
+	install -D -m0755 scripts/housekeeping.sh debian/edge-baseline/usr/lib/edge-baseline/housekeeping.sh
+	install -D -m0755 scripts/lib-edge.sh debian/edge-baseline/usr/lib/edge-baseline/lib-edge.sh
+	install -D -m0755 scripts/network-watchdog.sh debian/edge-baseline/usr/lib/edge-baseline/network-watchdog.sh
+	install -D -m0755 scripts/time-sync-check.sh debian/edge-baseline/usr/lib/edge-baseline/time-sync-check.sh
+	install -D -m0644 units/edge-heartbeat.service debian/edge-baseline/lib/systemd/system/edge-heartbeat.service
+	install -D -m0644 units/edge-housekeeping.service debian/edge-baseline/lib/systemd/system/edge-housekeeping.service
+	install -D -m0644 units/edge-housekeeping.timer debian/edge-baseline/lib/systemd/system/edge-housekeeping.timer
+	install -D -m0644 units/edge-network-watchdog.service debian/edge-baseline/lib/systemd/system/edge-network-watchdog.service
+	install -D -m0644 units/edge-network-watchdog.timer debian/edge-baseline/lib/systemd/system/edge-network-watchdog.timer
+	install -D -m0644 units/edge-time-sync-check.service debian/edge-baseline/lib/systemd/system/edge-time-sync-check.service
+	install -D -m0644 units/edge-time-sync-check.timer debian/edge-baseline/lib/systemd/system/edge-time-sync-check.timer
+	install -D -m0644 config/chrony.conf debian/edge-baseline/etc/chrony/conf.d/edge-baseline.conf
+	install -D -m0644 config/edge-baseline.conf debian/edge-baseline/etc/edge-baseline/heartbeat.conf
+
+override_dh_install:
+	true
+
+# Only the timers are auto-enabled on install. The heartbeat demo service
+# is started manually (or by other means) and must not run by default.
+override_dh_installsystemd:
+	dh_installsystemd --name=edge-housekeeping --name=edge-network-watchdog --name=edge-time-sync-check

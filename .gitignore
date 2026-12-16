@@ -7,3 +7,11 @@ __pycache__/
 *.swp
 *~
 .DS_Store
+
+# Debian packaging artifacts (make package)
+dist/
+debian/.debhelper/
+debian/edge-baseline/
+debian/files
+debian/*.substvars
+obj-*/
