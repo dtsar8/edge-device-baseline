@@ -28,6 +28,8 @@ ProtectHostname=yes
 ProtectClock=yes
 RemoveIPC=yes
 RestrictSUIDSGID=yes
-CapabilityBoundingSet=
+# CAP_NET_RAW only for the unprivileged-ICMP ping path (works even where
+# ping_group_range is hardened); everything else stays dropped.
+CapabilityBoundingSet=CAP_NET_RAW
 SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

@@ -28,13 +28,32 @@ reboots=""
 
 log() { echo "[network-watchdog] $*"; }
 
+valid_uint() { [[ "$1" =~ ^[0-9]+$ ]]; }
+
 load_state() {
   [[ -f "$STATE_FILE" ]] || return 0
-  while IFS='=' read -r key value; do
+  # Corrupt values must never wedge the watchdog: log and reset the field.
+  while IFS='=' read -r key value || [[ -n "${key:-}" ]]; do
     case "$key" in
-      failures) failures="$value" ;;
-      next_allowed) next_allowed="$value" ;;
-      reboots) reboots="$value" ;;
+      failures)
+        if valid_uint "$value"; then failures="$value";
+        else log "ERROR: corrupt failures value '$value' in state file; resetting to 0"; failures=0; fi ;;
+      next_allowed)
+        if valid_uint "$value"; then next_allowed="$value";
+        else log "ERROR: corrupt next_allowed value '$value' in state file; resetting to 0"; next_allowed=0; fi ;;
+      reboots)
+        reboots=""
+        local old_ifs="$IFS" ts
+        IFS=','
+        # shellcheck disable=SC2086 # intentional word splitting on commas
+        for ts in $value; do
+          if valid_uint "$ts"; then
+            reboots="${reboots:+$reboots,}$ts"
+          else
+            log "ERROR: dropping corrupt reboot timestamp '$ts' from state"
+          fi
+        done
+        IFS="$old_ifs" ;;
     esac
   done < "$STATE_FILE"
 }
@@ -117,15 +136,15 @@ main() {
   failures=$((failures + 1))
   prune_reboots
 
-  local delay
+  local delay action_cmd=""
   if (( failures <= 2 )); then
     delay=60
     log "WARN: connectivity failure class=$failure_class failures=$failures level=1 (reconnect)"
-    run_cmd "$RECONNECT_CMD"
+    action_cmd="$RECONNECT_CMD"
   elif (( failures <= 5 )); then
     delay=300
     log "WARN: connectivity failure class=$failure_class failures=$failures level=2 (restart NetworkManager)"
-    run_cmd "$NM_RESTART_CMD"
+    action_cmd="$NM_RESTART_CMD"
   else
     delay=900
     local reboot_count=0
@@ -137,12 +156,18 @@ main() {
     else
       log "WARN: connectivity failure class=$failure_class failures=$failures level=3 (reboot)"
       reboots="${reboots:+$reboots,}$NOW"
-      run_cmd "$REBOOT_CMD"
+      action_cmd="$REBOOT_CMD"
     fi
   fi
 
   next_allowed=$((NOW + delay))
+  # Persist BEFORE running the escalation action: if the action is a reboot,
+  # the timestamp must already be on disk or the loop protection resets
+  # on every boot and never engages.
   save_state
+  if [[ -n "$action_cmd" ]]; then
+    run_cmd "$action_cmd"
+  fi
   log "state saved: failures=$failures next_allowed=$next_allowed reboots=[$reboots]"
 }
 

@@ -76,3 +76,29 @@ setup() {
   [ "$status" -eq 0 ]
   [ "$output" = "success" ]
 }
+
+@test "network watchdog oneshot runs under its sandbox and writes state" {
+  run systemctl start edge-network-watchdog.service
+  [ "$status" -eq 0 ]
+  [ -f /var/lib/edge-baseline/network-watchdog.state ]
+
+  run journalctl -u edge-network-watchdog.service --no-pager
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"network-watchdog"* ]]
+}
+
+@test "time-sync check runs under its sandbox (result recorded honestly)" {
+  # In a container without NTP the honest outcome is Result=failure (fail
+  # closed); what matters here is that the script executed under the unit's
+  # sandbox and reported via the journal.
+  systemctl start edge-time-sync-check.service || true
+
+  run systemctl show -p Result --value edge-time-sync-check.service
+  [ "$status" -eq 0 ]
+  # exit-code is the expected honest outcome without NTP in the container.
+  [[ "$output" == "success" || "$output" == "failure" || "$output" == "exit-code" ]]
+
+  run journalctl -u edge-time-sync-check.service --no-pager
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"[time-sync-check]"* ]]
+}

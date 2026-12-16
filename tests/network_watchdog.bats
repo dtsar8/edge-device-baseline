@@ -110,3 +110,57 @@ run_watchdog() {
   [ ! -f "$LOG" ]
   [ "$(state_value failures)" = "1" ]
 }
+
+@test "multiple failures classify by priority (link wins)" {
+  export EDGE_LINK_CHECK="false"
+  export EDGE_GW_CHECK="false"
+  export EDGE_DNS_CHECK="false"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"class=link"* ]]
+}
+
+@test "backoff equality: checks run again at next_allowed" {
+  seed_state 1 1700000000 ""
+  export EDGE_LINK_CHECK="false"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [ "$(cat "$LOG")" = "reconnect" ]
+  [ "$(state_value failures)" = "2" ]
+}
+
+@test "reboot exactly 3600s old is pruned (reboot allowed again)" {
+  seed_state 5 0 "1699996400"
+  export EDGE_LINK_CHECK="false"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [ "$(cat "$LOG")" = "reboot" ]
+  [ "$(state_value reboots)" = "1700000000" ]
+}
+
+@test "level-1 backoff is recorded in state (60s)" {
+  export EDGE_LINK_CHECK="false"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [ "$(state_value next_allowed)" = "1700000060" ]
+}
+
+@test "sequential runs persist the failure counter across invocations" {
+  export EDGE_LINK_CHECK="false"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  export EDGE_NOW_EPOCH=1700000061
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [ "$(state_value failures)" = "2" ]
+  [ "$(wc -l < "$LOG")" -eq 2 ]
+}
+
+@test "corrupt state values are reset instead of wedging the watchdog" {
+  printf 'failures=2x\nnext_allowed=xyz\nreboots=abc,1700000000\n' > "$EDGE_WATCHDOG_STATE"
+  run_watchdog
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"corrupt"* ]]
+  [ "$(state_value failures)" = "0" ]
+  [ "$(state_value reboots)" = "1700000000" ]
+}

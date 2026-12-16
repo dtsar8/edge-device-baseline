@@ -10,6 +10,10 @@
 set -euo pipefail
 
 THRESHOLD_SEC="${EDGE_TIME_OFFSET_MAX_SEC:-1}"
+if [[ ! "$THRESHOLD_SEC" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+  echo "[time-sync-check] WARN: invalid EDGE_TIME_OFFSET_MAX_SEC='$THRESHOLD_SEC', using 1" >&2
+  THRESHOLD_SEC=1
+fi
 
 offset_ok() {
   local offset="$1"
@@ -19,6 +23,18 @@ offset_ok() {
 
 if [[ -n "${EDGE_CHRONYC_CMD:-}" ]] || command -v chronyc >/dev/null 2>&1; then
   output="$(bash -c "${EDGE_CHRONYC_CMD:-chronyc tracking}" 2>/dev/null || true)"
+  # A clock that merely has a small offset is not trusted unless chronyd
+  # reports itself synchronised (Leap status Normal, stratum > 0).
+  leap="$(printf '%s\n' "$output" | sed -nE 's/.*Leap status[[:space:]]*:[[:space:]]*(.+)$/\1/p' | head -n 1)"
+  stratum="$(printf '%s\n' "$output" | sed -nE 's/.*Stratum[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' | head -n 1)"
+  if [[ -n "$leap" && "$leap" != Normal* ]]; then
+    echo "[time-sync-check] WARN: chrony not synchronised (Leap status: $leap)" >&2
+    exit 1
+  fi
+  if [[ -n "$stratum" && "$stratum" -eq 0 ]]; then
+    echo "[time-sync-check] WARN: chrony stratum 0 (not synchronised)" >&2
+    exit 1
+  fi
   offset="$(printf '%s\n' "$output" | sed -nE 's/.*System time[[:space:]]*:[[:space:]]*(-?[0-9.]+) seconds.*/\1/p' | head -n 1)"
   if [[ -n "$offset" ]] && offset_ok "$offset"; then
     echo "[time-sync-check] ok: chrony offset ${offset}s (threshold ${THRESHOLD_SEC}s)"
