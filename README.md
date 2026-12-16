@@ -13,7 +13,10 @@ setup on amd64 **and** arm64, without needing physical hardware.
 ## Status
 
 Stage 1.1 (skeleton): repository layout, systemd test container, bats smoke tests, CI matrix amd64/arm64.
-Units, packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
+Stage 1.2 (done): `edge-heartbeat` service (`Type=notify`, `WatchdogSec`, restart/resource limits),
+weekly `edge-housekeeping` timer, hardening measured with `systemd-analyze security` (9.6 → 3.2, see
+`docs/security.md`), and a watchdog-restart bats suite against a real systemd PID 1 (SIGSTOP → restart).
+Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
 
 ## Quick start (no hardware)
 
@@ -27,8 +30,8 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 
 | Path | Contents |
 |---|---|
-| `units/` | systemd units and timers (stage 1.2+) |
-| `scripts/` | Bash helpers (stage 1.3+; `set -euo pipefail`, shellcheck-clean) |
+| `units/` | systemd units and timers (heartbeat + housekeeping, stage 1.2) |
+| `scripts/` | Bash helpers (`edge-heartbeat.sh`, `housekeeping.sh`; `set -euo pipefail`, shellcheck-clean) |
 | `debian/` | Debian packaging (stage 1.4+) |
 | `tests/` | bats test suites |
 | `docs/adr/` | Architecture Decision Records |
@@ -37,7 +40,9 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 ## Testing approach
 
 Tests run in three places: on the host, in an amd64 container, and in an arm64 container under
-QEMU user-mode emulation. That proves unit files, scripts and packages behave identically on both
+QEMU user-mode emulation. Watchdog behaviour additionally runs against a real systemd PID 1 in a
+privileged container (`make test-watchdog`, also in CI): SIGSTOP → watchdog restart is asserted there.
+That proves unit files, scripts and packages behave identically on both
 architectures — and, honestly, it does **not** prove boot behaviour on real hardware
 (bootloader, kernel, drivers). Trade-offs are recorded in `docs/adr/0001-test-environment.md`.
 

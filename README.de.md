@@ -8,7 +8,7 @@ amd64 **und** arm64, ohne echte Hardware.
 **Clean-Room-Projekt:** komplett neu geschrieben, generische Gerätenamen (`edge-sim-01`), Adressen nur aus
 RFC 5737, Domains nur `*.example.internal`. Keine Arbeitgeber-Daten, -Namen oder -Codebestandteile.
 
-Status: Stufe 1.1 (Gerüst) — Repo-Struktur, systemd-Testcontainer, bats-Smoke-Tests, CI-Matrix.
+Status: Stufe 1.1 Gerüst fertig; Stufe 1.2 fertig (Heartbeat-Service mit Watchdog, Housekeeping-Timer, Hardening 9.6 → 3.2, Watchdog-Tests gegen echtes systemd).
 Einheiten, Pakete und Runbooks folgen in späteren Stufen.
 
     make test             # bats auf dem Host

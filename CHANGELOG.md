@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Stage 1.2: `edge-heartbeat` service (Type=notify, WatchdogSec=10s, restart limits, resource caps), weekly `edge-housekeeping` timer, sandbox hardening (security exposure 9.6 → 3.2, see `docs/security.md`), watchdog-restart bats suite (`make test-watchdog`) + CI job
 - Stage 1.1 skeleton: repository layout (`units/`, `scripts/`, `debian/`, `tests/`, `docs/`)
 - Debian/systemd test container (amd64 + arm64 via QEMU/binfmt)
 - bats smoke tests and `make test` / `make test-container` / `make test-arm64` targets
