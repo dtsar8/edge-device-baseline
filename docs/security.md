@@ -1,4 +1,4 @@
-# Security hardening — measured scores (stages 1.2–1.3)
+# Security hardening — measured scores (stages 1.2–1.3) and remote logs (1.5)
 
 Scores produced by `systemd-analyze security` (systemd 252, Debian bookworm) inside the test
 container with the units installed, measured 2026-12-16. Reproduce with:
@@ -28,6 +28,24 @@ Rationale and escalation design: `docs/adr/0002-network-watchdog-and-time.md`.
 - **Network:** `PrivateNetwork=yes`, `IPAddressDeny=any`, `RestrictAddressFamilies=AF_UNIX` (the heartbeat only talks to the systemd notify socket; housekeeping needs no network at all)
 - **IPC:** `RemoveIPC=yes`
 - **Resources (heartbeat only):** `MemoryMax=64M`, `CPUQuota=25%`, `StartLimitIntervalSec=60s`, `StartLimitBurst=5`
+
+## Remote log forwarding (stage 1.5) — data minimisation by construction
+
+`systemd-journal-upload.service` is configured by this package but **not**
+auto-started (same pattern as `edge-heartbeat.service`): the shipped
+`EDGE_LOG_RECEIVER_URL` is a documentation placeholder until an operator
+points it at a real receiver. Two properties are worth stating plainly:
+
+- **Scope:** the upload drop-in reads only `--directory=/var/log/journal/%m.edge-diagnostics`.
+  Only the four edge-baseline units can write to that namespace
+  (`LogNamespace=edge-diagnostics`), so logins, `sudo` and unrelated
+  services are never forwarded — data minimisation holds by construction,
+  not by a filter rule someone could widen accidentally. See ADR-0003.
+- **Transport:** the CI test rig uses plain HTTP on loopback
+  (`systemd-journal-remote --listen-http`, test-only, no certificates to
+  generate per run). Production receivers must terminate TLS
+  (`--listen-https` with real certificates); that receiver is fleet
+  infrastructure outside this repo.
 
 ## Deliberate trade-off
 

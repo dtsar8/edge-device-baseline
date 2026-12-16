@@ -1,10 +1,10 @@
 # edge-device-baseline
 
-Stages 1.1–1.4 (done): reproducible test environment and systemd slices for Linux edge gateways
+Stages 1.1–1.5 (done): reproducible test environment and systemd slices for Linux edge gateways
 in machinery manufacturing (Maschinenbau) — heartbeat service with watchdog, weekly housekeeping timer,
 measured hardening, network watchdog with escalation + reboot-loop protection, chrony-based time sync,
-and a lintian-clean Debian package with lifecycle tests.
-Planned next: runbooks and release (stage 1.5).
+a lintian-clean Debian package with lifecycle tests, remote log forwarding with outage catch-up,
+and DE+EN technician runbooks.
 Already proven in CI: container and QEMU test setup on amd64 **and** arm64, without needing physical hardware.
 
 > **Clean-room project.** Everything here is written from scratch against public documentation and
@@ -27,7 +27,13 @@ Stage 1.4 (done): Debian package `edge-baseline` (units, scripts, chrony profile
 One `Architecture: all` package covers both amd64 and arm64 — it ships only shell
 scripts and systemd units, nothing architecture-specific; the arm64 CI job proves
 the scripts run correctly there, independent of the package build.
-Runbooks and release follow in stage 1.5 — see `CHANGELOG.md` and `docs/adr/`.
+Stage 1.5 (done): all units log into the `edge-diagnostics` journal namespace
+(`LogNamespace=`); journald size/rate limits are shipped for both namespaces;
+`systemd-journal-upload.service` gains a drop-in forwarding only that namespace
+to a configurable receiver URL (not auto-started — see `docs/adr/0003-remote-logs.md`),
+with outage buffering in the local journal and cursor-based catch-up proven by
+`make test-remote-logs`. Two runbooks (DE+EN) for service technicians live in
+`docs/runbooks/`: device unreachable, and logs not arriving at the receiver.
 
 ## Quick start (no hardware)
 
@@ -35,6 +41,7 @@ Runbooks and release follow in stage 1.5 — see `CHANGELOG.md` and `docs/adr/`.
     make test-container   # same tests inside the Debian/systemd test container
     make test-arm64       # arm64 variant via QEMU/binfmt (needs: make qemu)
     make test-watchdog    # watchdog restart suite in privileged systemd container
+    make test-remote-logs # remote-log forwarding: deliver -> outage -> catch-up demo + rate-limit test
     make package           # build the Debian package (builder container, lintian --fail-on error)
     make test-package      # package metadata tests + install/upgrade/remove/purge lifecycle
 
@@ -51,7 +58,7 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 | `config/` | Example configurations (chrony profile, heartbeat conffile) |
 | `tests/` | bats test suites |
 | `docs/adr/` | Architecture Decision Records |
-| `docs/runbooks/` | Runbooks for service technicians, DE+EN (stage 1.5+) |
+| `docs/runbooks/` | Runbooks for service technicians, DE+EN (stage 1.5: device unreachable, logs not arriving) |
 
 ## Testing approach
 
