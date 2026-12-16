@@ -36,10 +36,10 @@ load_state() {
   while IFS='=' read -r key value || [[ -n "${key:-}" ]]; do
     case "$key" in
       failures)
-        if valid_uint "$value"; then failures="$value";
+        if valid_uint "$value"; then failures=$((10#$value));
         else log "ERROR: corrupt failures value '$value' in state file; resetting to 0"; failures=0; fi ;;
       next_allowed)
-        if valid_uint "$value"; then next_allowed="$value";
+        if valid_uint "$value"; then next_allowed=$((10#$value));
         else log "ERROR: corrupt next_allowed value '$value' in state file; resetting to 0"; next_allowed=0; fi ;;
       reboots)
         reboots=""
@@ -48,6 +48,7 @@ load_state() {
         # shellcheck disable=SC2086 # intentional word splitting on commas
         for ts in $value; do
           if valid_uint "$ts"; then
+            ts=$((10#$ts))
             reboots="${reboots:+$reboots,}$ts"
           else
             log "ERROR: dropping corrupt reboot timestamp '$ts' from state"

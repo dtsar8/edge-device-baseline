@@ -27,11 +27,15 @@ if [[ -n "${EDGE_CHRONYC_CMD:-}" ]] || command -v chronyc >/dev/null 2>&1; then
   # reports itself synchronised (Leap status Normal, stratum > 0).
   leap="$(printf '%s\n' "$output" | sed -nE 's/.*Leap status[[:space:]]*:[[:space:]]*(.+)$/\1/p' | head -n 1)"
   stratum="$(printf '%s\n' "$output" | sed -nE 's/.*Stratum[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' | head -n 1)"
-  if [[ -n "$leap" && "$leap" != Normal* ]]; then
+  if [[ -z "$leap" || -z "$stratum" ]]; then
+    echo "[time-sync-check] WARN: chronyc output missing Leap status/Stratum (not trusted)" >&2
+    exit 1
+  fi
+  if [[ "$leap" != Normal* ]]; then
     echo "[time-sync-check] WARN: chrony not synchronised (Leap status: $leap)" >&2
     exit 1
   fi
-  if [[ -n "$stratum" && "$stratum" -eq 0 ]]; then
+  if [[ "$stratum" -eq 0 ]]; then
     echo "[time-sync-check] WARN: chrony stratum 0 (not synchronised)" >&2
     exit 1
   fi
