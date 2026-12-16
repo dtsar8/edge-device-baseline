@@ -1,9 +1,10 @@
 # edge-device-baseline
 
-Stages 1.1–1.3 (done): reproducible test environment and systemd slices for Linux edge gateways
+Stages 1.1–1.4 (done): reproducible test environment and systemd slices for Linux edge gateways
 in machinery manufacturing (Maschinenbau) — heartbeat service with watchdog, weekly housekeeping timer,
-measured hardening, network watchdog with escalation + reboot-loop protection, chrony-based time sync.
-Planned next: Debian packaging and runbooks (stages 1.4–1.5).
+measured hardening, network watchdog with escalation + reboot-loop protection, chrony-based time sync,
+and a lintian-clean Debian package with lifecycle tests.
+Planned next: runbooks and release (stage 1.5).
 Already proven in CI: container and QEMU test setup on amd64 **and** arm64, without needing physical hardware.
 
 > **Clean-room project.** Everything here is written from scratch against public documentation and
@@ -20,6 +21,9 @@ weekly `edge-housekeeping` timer, hardening measured with `systemd-analyze secur
 Stage 1.3 (done): network watchdog (link/gateway/DNS checks, 3-level escalation with backoff and
 reboot-loop protection) and time-sync check over a shipped chrony profile —
 see `docs/adr/0002-network-watchdog-and-time.md`.
+Stage 1.4 (done): Debian package `edge-baseline` (units, scripts, chrony profile and
+`/etc/edge-baseline/heartbeat.conf` conffile) — lintian-clean, lifecycle-tested
+(install → upgrade preserves conffile → remove → purge), built by `make package`.
 Packaging and runbooks follow in later stages — see `CHANGELOG.md` and `docs/adr/`.
 
 ## Quick start (no hardware)
@@ -38,7 +42,8 @@ Requirements: Docker with buildx. For `make test` on the host: `bats`, `shellche
 | `units/` | systemd units and timers (heartbeat, housekeeping, network watchdog, time-sync check; stages 1.2–1.3) |
 | `scripts/` | Bash helpers (`edge-heartbeat.sh`, `housekeeping.sh`, `network-watchdog.sh`, `time-sync-check.sh`; `set -euo pipefail`, shellcheck-clean) |
 | `config/` | Example chrony configuration (stage 1.3) |
-| `debian/` | Debian packaging (stage 1.4+) |
+| `debian/` | Debian packaging (`edge-baseline` package, stage 1.4) |
+| `config/` | Example configurations (chrony profile, heartbeat conffile) |
 | `tests/` | bats test suites |
 | `docs/adr/` | Architecture Decision Records |
 | `docs/runbooks/` | Runbooks for service technicians, DE+EN (stage 1.5+) |
