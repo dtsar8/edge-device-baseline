@@ -9,4 +9,13 @@ if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; t
 	deb-systemd-invoke stop 'edge-heartbeat.service' >/dev/null || true
 fi
 
+# systemd-journal-upload.service belongs to the systemd-journal-remote
+# package (we only ship a .service.d/ override for it, no top-level unit),
+# so dh_installsystemd never sees it and generates nothing for it either.
+# Same reasoning as edge-heartbeat.service above: never auto-started by
+# this package, but still stopped on removal if an operator enabled it.
+if [ -z "${DPKG_ROOT:-}" ] && [ "$1" = remove ] && [ -d /run/systemd/system ]; then
+	deb-systemd-invoke stop 'systemd-journal-upload.service' >/dev/null || true
+fi
+
 #DEBHELPER#

@@ -27,11 +27,21 @@ setup() {
   [[ "$output" == *"usr/lib/edge-baseline/network-watchdog.sh"* ]]
   [[ "$output" == *"etc/edge-baseline/heartbeat.conf"* ]]
   [[ "$output" == *"etc/chrony/conf.d/edge-baseline.conf"* ]]
+  # Stage 1.5: journald limits + journal-upload drop-in, all conffiles
+  [[ "$output" == *"etc/systemd/journald.conf.d/edge-baseline.conf"* ]]
+  [[ "$output" == *"etc/systemd/journald@edge-diagnostics.conf.d/edge-baseline.conf"* ]]
+  [[ "$output" == *"etc/systemd/system/systemd-journal-upload.service.d/edge-baseline.conf"* ]]
 
   tmpdir="$(mktemp -d)"
   run dpkg-deb -e "$DEB" "$tmpdir"
   [ "$status" -eq 0 ]
   run grep -q "/etc/edge-baseline/heartbeat.conf" "$tmpdir/conffiles"
+  [ "$status" -eq 0 ]
+  run grep -q "/etc/systemd/journald@edge-diagnostics.conf.d/edge-baseline.conf" "$tmpdir/conffiles"
+  [ "$status" -eq 0 ]
+  run grep -q "/etc/systemd/system/systemd-journal-upload.service.d/edge-baseline.conf" "$tmpdir/conffiles"
+  [ "$status" -eq 0 ]
+  run grep -q "/etc/systemd/journald.conf.d/edge-baseline.conf" "$tmpdir/conffiles"
   [ "$status" -eq 0 ]
   rm -rf "$tmpdir"
 }
